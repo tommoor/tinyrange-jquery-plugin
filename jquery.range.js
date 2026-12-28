@@ -43,11 +43,11 @@
 
       // move towards click
       if(!$handle2 || Math.abs(dist) < Math.abs(dist2) ){
-        if(dist > 0) moveHandle($handle, valueToPx(jump)+x1);
-        if(dist < 0) moveHandle($handle, -valueToPx(jump)+x1);
+        if(dist > 0) moveHandle($handle, distanceToPx(jump)+x1);
+        if(dist < 0) moveHandle($handle, -distanceToPx(jump)+x1);
       } else {
-        if(dist2 > 0) moveHandle($handle2, valueToPx(jump)+x2);
-        if(dist2 < 0) moveHandle($handle2, -valueToPx(jump)+x2);
+        if(dist2 > 0) moveHandle($handle2, distanceToPx(jump)+x2);
+        if(dist2 < 0) moveHandle($handle2, -distanceToPx(jump)+x2);
       }
     }
     
@@ -71,7 +71,7 @@
       }
       
       if(options.snap && p !== boundR){
-        var snapPx = valueToPx(options.snap);
+        var snapPx = distanceToPx(options.snap);
         p = Math.round(p/snapPx) * snapPx;
       }
       
@@ -157,14 +157,20 @@
       var p = $h.position().left;
       var v = (p/(w/(options.max-options.min)))+options.min;
 
-      if(options.snap) return Math.floor(v/options.snap) * options.snap;
+      if(options.snap){
+        if(p >= w) return options.max;
+        return options.min + Math.round((v - options.min) / options.snap) * options.snap;
+      }
 
       return Math.round(v);
     };
     
+    var distanceToPx = function(distance){
+      return distance * ($input.width() - size) / (options.max - options.min);
+    };
+
     var valueToPx = function(val){
-      var w = $input.width();
-      var v = (val*(w/(options.max-options.min)))-options.min;
+      var v = distanceToPx(val - options.min);
       
       return v;
     };
